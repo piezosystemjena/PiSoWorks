@@ -158,6 +158,9 @@ class NV200Widget(QWidget):
         """
         Forces layout updates for the left navigation bar so it reflects font size changes.
         """
+        # Zoom feature disabled for now
+        return
+
         ui = self.ui
         if ui is None:
             return

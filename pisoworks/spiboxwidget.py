@@ -180,6 +180,9 @@ class SpiBoxWidget(QWidget):
         """
         Forces layout updates for the left navigation column so it reflects font size changes.
         """
+        # Zoom feature disabled for now
+        return
+    
         ui = self.ui
         if ui is None:
             return
