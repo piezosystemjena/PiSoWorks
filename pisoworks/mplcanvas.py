@@ -458,12 +458,20 @@ class MplCanvas(FigureCanvas):
         Returns:
             pd.DataFrame | None: The exported data as a DataFrame, or None if there are no lines to export.
         """
-        ax = self.axes_list[0]
-        lines = ax.get_lines()
+        axes = self.axes_list
+
+        if not axes:
+            print("No axes found in the canvas.")
+            return None
+
+        lines = []
+
+        for ax in axes:
+            lines.extend(ax.get_lines())
 
         if not lines:
             print("No data to export.")
-            return
+            return None
 
         # Gather all lines' lengths and X data
         lengths = [len(line.get_xdata()) for line in lines]
@@ -522,8 +530,7 @@ class MplCanvas(FigureCanvas):
             df.loc[:, df.columns != "x"] = df.loc[:, df.columns != "x"].ffill()
         
         return df
-    
-   
+
     def export_plot_data(self) -> None:
         """
         Export the data from the first Matplotlib Axes in the widget's canvas to CSV or Excel.
