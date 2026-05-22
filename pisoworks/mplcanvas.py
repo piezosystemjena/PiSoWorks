@@ -451,7 +451,7 @@ class MplCanvas(FigureCanvas):
     
     def create_export_data(self) -> pd.DataFrame | None:
         """
-        Exports the data from all lines in the first axes as a pandas DataFrame.
+        Exports the data from all lines in all axes as a pandas DataFrame.
         The method handles two cases:
         1. If all lines have identical X data arrays and lengths, the DataFrame will have one X column and one column per line's Y data.
         2. If lines have different X data arrays or lengths, the DataFrame will use the union of all X values, aligning Y data accordingly and filling missing values with NaN (then forward-filling).
@@ -484,10 +484,12 @@ class MplCanvas(FigureCanvas):
         else:
             all_x_same = False
 
+        x_label = axes[0].get_xlabel() if axes[0].get_xlabel() else "X"
+
         if all_lengths_equal and all_x_same:
             # Simple export: all share same x and same length
             x_data = lines[0].get_xdata()
-            data = {ax.get_xlabel(): x_data}
+            data = {x_label: x_data}
             for i, line in enumerate(lines, start=1):
                 label = line.get_label()
                 if not label or label.startswith("_"):
@@ -505,7 +507,7 @@ class MplCanvas(FigureCanvas):
             full_x = np.array(sorted(all_x_values))
 
             x_to_index = {x_val: idx for idx, x_val in enumerate(full_x)}
-            data = {ax.get_xlabel(): full_x}
+            data = {x_label: full_x}
 
             for i, line in enumerate(lines, start=1):
                 line_x = line.get_xdata()
@@ -526,8 +528,8 @@ class MplCanvas(FigureCanvas):
                 data[label] = y_full
 
             df = pd.DataFrame(data)
-            # Forward-fill missing Y values down each column except 'x'
-            df.loc[:, df.columns != "x"] = df.loc[:, df.columns != "x"].ffill()
+            # Forward-fill missing Y values down each column except the x column
+            df.loc[:, df.columns != x_label] = df.loc[:, df.columns != x_label].ffill()
         
         return df
 
