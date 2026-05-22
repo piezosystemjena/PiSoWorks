@@ -80,20 +80,6 @@ jobs:
           name: PiSoWorks.exe
           path: dist/PiSoWorks.exe
 
-      # To prevent errors because of slashs in the ref_name, '/' should be replaced with '_'
-      - name: Compute safe ref name
-        id: vars
-        shell: bash
-        run: |
-          ref="${{ github.ref_name }}"
-          ref="${ref//\//_}"
-          echo "safe_ref_name=$ref" >> $GITHUB_OUTPUT
-
-      # Renames the executable to include the branch or release name,
-      # so artifacts from different builds don’t overwrite each other
-      - name: Rename executable
-        run: mv dist/PiSoWorks.exe dist/PiSoWorks_${{ steps.vars.outputs.safe_ref_name }}.exe
-
       # If this workflow was triggered by a tag push,
       # create/update the GitHub Release and upload the executable asset
       - name: Upload to GitHub Release (if applicable)
@@ -103,7 +89,7 @@ jobs:
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: dist/PiSoWorks_${{ steps.vars.outputs.safe_ref_name }}.exe
+          files: dist/PiSoWorks.exe
 
 # -----------------------------------------------------
 # Job: Build the Windows Installer with Inno Setup
@@ -163,9 +149,6 @@ jobs:
         id: vars
         shell: bash
         run: |
-          ref="${{ github.ref_name }}"
-          ref="${ref//\//_}"
-          echo "safe_ref_name=$ref" >> $GITHUB_OUTPUT
           echo "inno_cmd=& \"\$env:LOCALAPPDATA/Programs/Inno Setup 6/iscc.exe\"" >> $GITHUB_OUTPUT
       
       # Compile the Windows installer using Inno Setup (.iss script)
@@ -182,11 +165,6 @@ jobs:
           name: PiSoWorks_Setup.exe
           path: dist/PiSoWorks_Setup.exe
 
-      # Rename the installer file to include the branch or release name,
-      # ensuring unique file names across builds
-      - name: Rename executable
-        run: mv dist/PiSoWorks_Setup.exe dist/PiSoWorks_Setup_${{ steps.vars.outputs.safe_ref_name }}.exe
-
       # If this workflow was triggered by a tag push,
       # create/update the GitHub Release and upload the installer asset
       - name: Upload to GitHub Release (if applicable)
@@ -196,4 +174,4 @@ jobs:
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ contains(github.ref_name, '-') }}
-          files: dist/PiSoWorks_Setup_${{ steps.vars.outputs.safe_ref_name }}.exe
+          files: dist/PiSoWorks_Setup.exe
