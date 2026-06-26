@@ -10,7 +10,7 @@ import numpy as np
 
 from PySide6.QtWidgets import QApplication, QWidget, QMenu, QFileDialog, QSizePolicy
 from PySide6.QtCore import Qt, QSize, QObject, Signal, QTimer, QStandardPaths, QUrl
-from PySide6.QtGui import QColor, QPalette, QAction, QPixmap, QDesktopServices
+from PySide6.QtGui import QColor, QPalette, QAction, QPixmap, QDesktopServices, QIcon, QPainter
 from PySide6.QtWidgets import QDoubleSpinBox, QComboBox, QMessageBox
 import qtinter
 
@@ -76,6 +76,10 @@ class NV200Widget(QWidget):
     DEFAULT_RECORDING_DURATION_MS : int = 120  # Default recording duration in milliseconds
     browse_dev_param_action : QAction | None = None
 
+    HYS_IDENT_SPINNER_INTERVAL = 20  # milliseconds
+    HYS_IDENT_SPINNER_STEP = 5  # degrees per interval
+    HYS_IDENT_SPINNER_ICON_SIZE = 20  # pixels
+
     def __init__(self, parent=None):
         super().__init__(parent)
         
@@ -91,6 +95,9 @@ class NV200Widget(QWidget):
         self.waveform_widget_change_tracker: InputWidgetChangeTracker = InputWidgetChangeTracker(self)
         self._last_waveform_freq_hz: float = 1.0
         self._hysteresis_rec_cycles: int = 1  # number of recorded cycles for hysteresis measurement
+        self._hysteresis_identification_running = False
+        self._hysteresis_spinner_angle = 0
+        self._hysteresis_button_default_text = ""
         self._controller_param_widgets: Dict[str, QWidget] = {}
         self._custom_waveform: WaveformGenerator.WaveformData = WaveformGenerator.WaveformData() # empty list
    
@@ -105,6 +112,10 @@ class NV200Widget(QWidget):
 
         ui = self.ui
         ui.setupUi(self)
+
+        self._hysteresis_spinner_timer = QTimer(self)
+        self._hysteresis_spinner_timer.setInterval(self.HYS_IDENT_SPINNER_INTERVAL)
+        self._hysteresis_spinner_timer.timeout.connect(self.update_hysteresis_button_spinner)
 
         ui.tabWidget.setCurrentIndex(TabWidgetTabs.EASY_MODE.value)
         ui.stackedWidget.setCurrentIndex(TabWidgetTabs.EASY_MODE.value)
@@ -403,6 +414,10 @@ class NV200Widget(QWidget):
         cui.pcfaSpinBox.setProperty(prop_name, "pcf")
         cui.pcfaSpinBox.export_func = lambda: f"{cui.pcfxSpinBox.value()},{cui.pcfvSpinBox.value()},{cui.pcfaSpinBox.value()}"
 
+        self._hysteresis_button_default_text = cui.hysOptimizationButton.text()
+        cui.hysOptimizationButton.setIconSize(QSize(self.HYS_IDENT_SPINNER_ICON_SIZE, self.HYS_IDENT_SPINNER_ICON_SIZE))
+        cui.hysOptimizationButton.clicked.connect(safe_asyncslot(self.handle_hysteresis_identification))
+
         
         def restore_pcf_func(s):
             """
@@ -418,6 +433,7 @@ class NV200Widget(QWidget):
 
         cui.pcfaSpinBox.restore_func = restore_pcf_func
 
+        cui.hysenToggleWidget.setProperty(prop_name, "hysen")
         cui.clToggleWidget.setProperty(prop_name, "cl")
         cui.modsrcToggleWidget.setProperty(prop_name, "modsrc")
         cui.monsrcComboBox.setProperty(prop_name, "monsrc")
@@ -889,6 +905,10 @@ class NV200Widget(QWidget):
         cui.pcfxSpinBox.setValue(pcfgains.position)
         cui.pcfxSpinBox.applyfunc = lambda value: pid_controller.set_pcf_gains(position=value)
 
+        hysen = await dev.get_hysteresis_compensation()
+        cui.hysenToggleWidget.set_current_index(int(hysen))
+        cui.hysenToggleWidget.applyfunc = dev.set_hysteresis_compensation
+
         pidmode = await pid_controller.get_mode()
         cui.clToggleWidget.set_current_index(pidmode.value)
         cui.clToggleWidget.applyfunc = lambda value: pid_controller.set_mode(PidLoopMode(value))
@@ -946,6 +966,65 @@ class NV200Widget(QWidget):
         except Exception as e:
             self.status_message.emit(f"Error backing up actuator config: {e}", 2000)
    
+
+    async def handle_hysteresis_identification(self):
+        if await self.device.is_hysteresis_identification_running():
+            return
+
+        try:
+            await self.start_hysteresis_identification()
+            
+        except Exception as e:
+            self.status_message.emit(f"Error running hysteresis identification: {e}", 2000)
+
+
+    def update_hysteresis_button_spinner(self):
+        button = self.ui.controllerStructureWidget.ui.hysOptimizationButton
+        icon_size = QSize(self.HYS_IDENT_SPINNER_ICON_SIZE, self.HYS_IDENT_SPINNER_ICON_SIZE)
+        base_icon = get_icon("sync", size=self.HYS_IDENT_SPINNER_ICON_SIZE, fill=True, color=QPalette.ColorRole.ButtonText)
+        rotated_pixmap = QPixmap(icon_size)
+        rotated_pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(rotated_pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.translate(icon_size.width() / 2.0, icon_size.height() / 2.0)
+        painter.rotate(-self._hysteresis_spinner_angle)
+        painter.translate(-icon_size.width() / 2.0, -icon_size.height() / 2.0)
+        base_icon.paint(painter, 0, 0, icon_size.width(), icon_size.height())
+        painter.end()
+
+        button.setIcon(QIcon(rotated_pixmap))
+        self._hysteresis_spinner_angle = (self._hysteresis_spinner_angle + self.HYS_IDENT_SPINNER_STEP) % 360
+
+
+    def set_hysteresis_identification_busy(self, busy: bool):
+        button = self.ui.controllerStructureWidget.ui.hysOptimizationButton
+        self._hysteresis_identification_running = busy
+
+        if busy:
+            button.setText("Identifying...")
+            self._hysteresis_spinner_angle = 0
+            self.update_hysteresis_button_spinner()
+            self._hysteresis_spinner_timer.start()
+            button.setEnabled(False)
+            return
+
+        self._hysteresis_spinner_timer.stop()
+        button.setText(self._hysteresis_button_default_text)
+        button.setIcon(QIcon())
+        button.setEnabled(True)
+
+
+    async def start_hysteresis_identification(self):
+        self.set_hysteresis_identification_busy(True)
+
+        try:
+            await self.device.start_hysteresis_identification()
+            await self.device.await_hysteresis_identification_completion()
+        finally:
+            self.set_hysteresis_identification_busy(False)
+
 
     def start_move(self):
         """
