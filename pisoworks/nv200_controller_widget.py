@@ -54,6 +54,10 @@ class Nv200ControllerWidget(QFrame):
         self.ui.clToggleWidget.set_svg_paths(svg_paths)
         self.ui.clToggleWidget.setStyleSheet("")
 
+        svg_paths = [ (images_path / f"hysen_toggle0{i}.svg").resolve() for i in range(0, 2) ]
+        self.ui.hysenToggleWidget.set_svg_paths(svg_paths)
+        self.ui.hysenToggleWidget.setStyleSheet("")
+
 
     def init_png_background(self, dark_theme: bool = False):
         """

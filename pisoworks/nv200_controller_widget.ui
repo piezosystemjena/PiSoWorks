@@ -25,7 +25,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>245</x>
-     <y>90</y>
+     <y>159</y>
      <width>75</width>
      <height>24</height>
     </rect>
@@ -55,8 +55,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="setlpfSpinBox">
    <property name="geometry">
     <rect>
-     <x>352</x>
-     <y>109</y>
+     <x>351</x>
+     <y>178</y>
      <width>106</width>
      <height>24</height>
     </rect>
@@ -74,8 +74,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QCheckBox" name="notchonCheckBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>156</y>
+     <x>831</x>
+     <y>232</y>
      <width>96</width>
      <height>20</height>
     </rect>
@@ -96,8 +96,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="notchbSpinBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>213</y>
+     <x>831</x>
+     <y>290</y>
      <width>118</width>
      <height>24</height>
     </rect>
@@ -115,8 +115,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="notchfSpinBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>183</y>
+     <x>831</x>
+     <y>260</y>
      <width>118</width>
      <height>24</height>
     </rect>
@@ -135,7 +135,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>196</y>
+     <y>265</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -168,8 +168,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfxSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>82</y>
+     <x>528</x>
+     <y>151</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -199,8 +199,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QCheckBox" name="setlponCheckBox">
    <property name="geometry">
     <rect>
-     <x>352</x>
-     <y>80</y>
+     <x>351</x>
+     <y>150</y>
      <width>96</width>
      <height>20</height>
     </rect>
@@ -218,8 +218,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfvSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>46</y>
+     <x>528</x>
+     <y>115</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -250,7 +250,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>226</y>
+     <y>295</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -287,8 +287,8 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>351</x>
-     <y>216</y>
-     <width>110</width>
+     <y>285</y>
+     <width>106</width>
      <height>24</height>
     </rect>
    </property>
@@ -317,8 +317,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfaSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>20</y>
+     <x>528</x>
+     <y>89</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -349,7 +349,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>166</y>
+     <y>235</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -386,7 +386,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>351</x>
-     <y>189</y>
+     <y>257</y>
      <width>105</width>
      <height>20</height>
     </rect>
@@ -405,7 +405,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>192</x>
-     <y>75</y>
+     <y>144</y>
      <width>40</width>
      <height>54</height>
     </rect>
@@ -420,8 +420,8 @@ background-repeat: no-repeat;}</string>
   <widget class="SvgCycleWidget" name="clToggleWidget" native="true">
    <property name="geometry">
     <rect>
-     <x>706</x>
-     <y>179</y>
+     <x>726</x>
+     <y>249</y>
      <width>65</width>
      <height>34</height>
     </rect>
@@ -437,7 +437,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>153</x>
-     <y>302</y>
+     <y>371</y>
      <width>148</width>
      <height>24</height>
     </rect>
@@ -447,10 +447,39 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>153</x>
-     <y>363</y>
+     <y>432</y>
      <width>148</width>
      <height>24</height>
     </rect>
+   </property>
+  </widget>
+  <widget class="SvgCycleWidget" name="hysenToggleWidget" native="true">
+   <property name="geometry">
+    <rect>
+     <x>678</x>
+     <y>116</y>
+     <width>40</width>
+     <height>54</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable hysteresis compensation. This can greatly increase tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">#hysenToggleWidget {background: #80ff0000;}</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="hysOptimizationButton">
+   <property name="geometry">
+    <rect>
+     <x>528</x>
+     <y>22</y>
+     <width>120</width>
+     <height>28</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Run identification</string>
    </property>
   </widget>
  </widget>
