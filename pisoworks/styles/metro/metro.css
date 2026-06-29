@@ -3004,17 +3004,6 @@ QComboBox[dirty="true"][showdirty="true"]:focus
 }
 
 
-SvgCycleWidget
-{
-    qproperty-color: {{accentColor}};
-}
-
-SvgCycleWidget[dirty="true"][showdirty="true"]
-{
-    qproperty-color: #ff9300;
-}
-
-
 QPushButton[text-align="left"]
 {
     text-align: left;

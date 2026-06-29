@@ -457,13 +457,13 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>678</x>
-     <y>116</y>
+     <y>117</y>
      <width>40</width>
      <height>54</height>
     </rect>
    </property>
    <property name="toolTip">
-    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable hysteresis compensation. This can greatly increase tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable hysteresis compensation. This greatly increases tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="styleSheet">
     <string notr="true">#hysenToggleWidget {background: #80ff0000;}</string>
@@ -477,6 +477,9 @@ background-repeat: no-repeat;}</string>
      <width>120</width>
      <height>28</height>
     </rect>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis identification&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Run the internal automatic hysteresis identification routine. This will cause the actuator to move momentarily.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To use hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="text">
     <string>Run identification</string>

@@ -782,6 +782,54 @@ class NV200Widget(QWidget):
         await self.update_resonance_voltages_ui()
 
 
+    async def update_hysteresis_ui(self):
+        """
+        Asynchronously initializes the hysteresis compensation UI elements based on the device's capabilities 
+        and current state.
+        """
+        await self.check_hys_compensation_supported()
+        available = await self.check_hys_compensation_available()
+
+        cui = self.ui.controllerStructureWidget.ui
+        if available:
+            hys_enabled = await self.device.get_hysteresis_compensation()
+            cui.hysenToggleWidget.set_current_index(1 if hys_enabled else 0)
+
+
+    async def check_hys_compensation_supported(self):
+        """
+        Asynchronously checks if hysteresis compensation is supported by the connected device and updates the UI accordingly.
+
+        Does **not** check if hysteresis compensation can be enabled, only if the device supports it at all.
+        """
+        supported = await self.device.is_hysteresis_compensation_supported()
+
+        # Update the UI to reflect whether hysteresis compensation is supported
+        cui = self.ui.controllerStructureWidget.ui
+
+        cui.hysOptimizationButton.setEnabled(supported)
+        cui.hysenToggleWidget.setEnabled(supported)
+
+        if not supported:
+            cui.hysenToggleWidget.set_current_index(0)
+
+
+    async def check_hys_compensation_available(self) -> bool:
+        """
+        Asynchronously checks if hysteresis compensation can be enabled on the connected device and updates the UI accordingly.
+        """
+        available = await self.device.can_enable_hysteresis_compensation()
+
+        # Update the UI to reflect whether hysteresis compensation can be enabled
+        cui = self.ui.controllerStructureWidget.ui
+        cui.hysenToggleWidget.setEnabled(available)
+
+        if not available:
+            cui.hysenToggleWidget.set_current_index(0)
+
+        return available
+
+
     async def update_resonance_ui_from_device(self):
         """
         Asynchronously updates the y-axis labels of the impulse and resonance plots in the UI
@@ -905,8 +953,6 @@ class NV200Widget(QWidget):
         cui.pcfxSpinBox.setValue(pcfgains.position)
         cui.pcfxSpinBox.applyfunc = lambda value: pid_controller.set_pcf_gains(position=value)
 
-        hysen = await dev.get_hysteresis_compensation()
-        cui.hysenToggleWidget.set_current_index(int(hysen))
         cui.hysenToggleWidget.applyfunc = dev.set_hysteresis_compensation
 
         pidmode = await pid_controller.get_mode()
@@ -922,6 +968,8 @@ class NV200Widget(QWidget):
         set_combobox_index_by_value(cui.spiSrcComboBox, await dev.get_spi_monitor_source())
         self.settings_widget_change_tracker.reset()
         cui.spiSrcComboBox.applyfunc = lambda value: dev.set_spi_monitor_source(SPIMonitorSource(value))
+
+        await self.update_hysteresis_ui()
         
     def actuator_backup_path(self) -> Path:
         """
@@ -973,6 +1021,7 @@ class NV200Widget(QWidget):
 
         try:
             await self.start_hysteresis_identification()
+            await self.update_hysteresis_ui()
             
         except Exception as e:
             self.status_message.emit(f"Error running hysteresis identification: {e}", 2000)
