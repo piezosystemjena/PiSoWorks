@@ -16,8 +16,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboBox,
-    QDoubleSpinBox, QFrame, QPushButton, QSizePolicy,
-    QSpinBox, QWidget)
+    QDoubleSpinBox, QFrame, QLabel, QPushButton,
+    QSizePolicy, QSpinBox, QWidget)
 
 from pisoworks.svg_cycle_widget import SvgCycleWidget
 import pisoworks.pisoworks_rc
@@ -28,9 +28,7 @@ class Ui_nv200ControllerWidget(object):
             nv200ControllerWidget.setObjectName(u"nv200ControllerWidget")
         nv200ControllerWidget.resize(1124, 575)
         nv200ControllerWidget.setAutoFillBackground(False)
-        nv200ControllerWidget.setStyleSheet(u"#nv200ControllerWidget{\n"
-"background-image: url(:/assets/images/nv200_controller_structure.png);\n"
-"background-repeat: no-repeat;}")
+        nv200ControllerWidget.setStyleSheet(u"")
         self.srSpinBox = QDoubleSpinBox(nv200ControllerWidget)
         self.srSpinBox.setObjectName(u"srSpinBox")
         self.srSpinBox.setGeometry(QRect(245, 159, 75, 24))
@@ -149,6 +147,14 @@ class Ui_nv200ControllerWidget(object):
         self.hysOptimizationButton = QPushButton(nv200ControllerWidget)
         self.hysOptimizationButton.setObjectName(u"hysOptimizationButton")
         self.hysOptimizationButton.setGeometry(QRect(528, 22, 120, 28))
+        self.controllerVersionLabel = QLabel(nv200ControllerWidget)
+        self.controllerVersionLabel.setObjectName(u"controllerVersionLabel")
+        self.controllerVersionLabel.setGeometry(QRect(0, 493, 161, 16))
+        self.controllerVersionLabel.setStyleSheet(u"")
+        self.hysCompensationErrorLabel = QLabel(nv200ControllerWidget)
+        self.hysCompensationErrorLabel.setObjectName(u"hysCompensationErrorLabel")
+        self.hysCompensationErrorLabel.setGeometry(QRect(717, 129, 32, 32))
+        self.hysCompensationErrorLabel.setStyleSheet(u"")
 
         self.retranslateUi(nv200ControllerWidget)
 
@@ -226,5 +232,7 @@ class Ui_nv200ControllerWidget(object):
         self.hysOptimizationButton.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis identification</span></p><p>Run the internal automatic hysteresis identification routine. This will cause the actuator to move momentarily.</p><p><span style=\" font-weight:700;\">Note: </span>To use hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.hysOptimizationButton.setText(QCoreApplication.translate("nv200ControllerWidget", u"Run identification", None))
+        self.controllerVersionLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"Controller Version: Unknown", None))
+        self.hysCompensationErrorLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"ERROR", None))
     # retranslateUi
 

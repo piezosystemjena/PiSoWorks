@@ -2231,6 +2231,11 @@ QLabel
     color: {{textColor}};
 }
 
+QLabel#controllerVersionLabel
+{
+    color: {{textColor|opacity(0.85)}};
+}
+
 QLabel[header="true"]:!disabled
 {
     color: {{accentColor}};

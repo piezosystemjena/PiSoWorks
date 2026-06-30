@@ -37,6 +37,7 @@ from nv200.connection_utils import connect_to_detected_device
 from nv200.waveform_generator import WaveformGenerator, WaveformType, WaveformUnit
 from nv200.analysis import ResonanceAnalyzer
 from nv200.utils import DeviceParamFile
+from nv200.shared_types import HysteresisCompensationAvailability
 from pisoworks.input_widget_change_tracker import InputWidgetChangeTracker
 from pisoworks.svg_cycle_widget import SvgCycleWidget
 from pisoworks.mplcanvas import MplWidget, MplCanvas
@@ -781,13 +782,21 @@ class NV200Widget(QWidget):
         await self.update_resonance_ui_from_device()
         await self.update_resonance_voltages_ui()
 
+    
+    async def update_controller_version_ui(self):
+        """
+        Asynchronously updates the controller version information in the UI based on the connected device's firmware version.
+        """
+        cui = self.ui.controllerStructureWidget.ui
+        version = await self.device.get_fw_version()
+        cui.controllerVersionLabel.setText(f"Controller Version: v{version[0]}.{version[1]}.{version[2]}")
+
 
     async def update_hysteresis_ui(self):
         """
         Asynchronously initializes the hysteresis compensation UI elements based on the device's capabilities 
         and current state.
         """
-        await self.check_hys_compensation_supported()
         available = await self.check_hys_compensation_available()
 
         cui = self.ui.controllerStructureWidget.ui
@@ -796,13 +805,25 @@ class NV200Widget(QWidget):
             cui.hysenToggleWidget.set_current_index(1 if hys_enabled else 0)
 
 
-    async def check_hys_compensation_supported(self):
+    async def check_hys_compensation_available(self) -> bool:
         """
-        Asynchronously checks if hysteresis compensation is supported by the connected device and updates the UI accordingly.
+        Asynchronously checks if hysteresis compensation can be enabled on the connected device and updates the UI accordingly.
+        """
+        availability = await self.device.get_hysteresis_compensation_availability()
+        supported = False
+        can_enable = False
 
-        Does **not** check if hysteresis compensation can be enabled, only if the device supports it at all.
-        """
-        supported = await self.device.is_hysteresis_compensation_supported()
+        if availability in [
+            HysteresisCompensationAvailability.AVAILABLE,
+            HysteresisCompensationAvailability.IDENTIFICATION_ERROR
+        ]:
+            supported = True
+
+        if availability == HysteresisCompensationAvailability.AVAILABLE:
+            can_enable = True
+
+        # Update error UI based on the availability status
+        self.update_hysteresis_error_ui(availability)
 
         # Update the UI to reflect whether hysteresis compensation is supported
         cui = self.ui.controllerStructureWidget.ui
@@ -812,22 +833,65 @@ class NV200Widget(QWidget):
 
         if not supported:
             cui.hysenToggleWidget.set_current_index(0)
-
-
-    async def check_hys_compensation_available(self) -> bool:
-        """
-        Asynchronously checks if hysteresis compensation can be enabled on the connected device and updates the UI accordingly.
-        """
-        available = await self.device.can_enable_hysteresis_compensation()
+            return False
 
         # Update the UI to reflect whether hysteresis compensation can be enabled
         cui = self.ui.controllerStructureWidget.ui
-        cui.hysenToggleWidget.setEnabled(available)
+        cui.hysenToggleWidget.setEnabled(can_enable)
 
-        if not available:
+        if not can_enable:
             cui.hysenToggleWidget.set_current_index(0)
 
-        return available
+        return can_enable
+
+
+    def update_hysteresis_error_ui(self, availability):
+        cui = self.ui.controllerStructureWidget.ui
+        
+        if availability == HysteresisCompensationAvailability.AVAILABLE:
+            self.clear_hys_compensation_error_icon()
+            cui.hysCompensationErrorLabel.setToolTip("")
+
+        elif availability == HysteresisCompensationAvailability.IDENTIFICATION_ERROR:
+            self.display_hys_compensation_error_icon()
+            cui.hysCompensationErrorLabel.setToolTip(
+                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again.</p><p>Using PCF values as fallback.</p></body></html>"
+            )
+        
+        elif availability == HysteresisCompensationAvailability.INVALID_FW_VERSION:
+            self.display_hys_compensation_error_icon()
+            cui.hysCompensationErrorLabel.setToolTip(
+                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0).</p><p>Using PCF values as fallback.</p></body></html>"
+            )
+
+        elif availability == HysteresisCompensationAvailability.NO_POSITION_SENSOR:
+            self.display_hys_compensation_error_icon()
+            cui.hysCompensationErrorLabel.setToolTip(
+                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation because the actuator lacks a position sensor.</p><p>Using PCF values as fallback.</p></body></html>"
+            )
+
+    
+    def display_hys_compensation_error_icon(self):
+        cui = self.ui.controllerStructureWidget.ui
+
+        # Get a orange warning icon
+        pixmap = get_icon("warning", fill=False).pixmap(QSize(24, 24))
+        tinted_pixmap = QPixmap(pixmap.size())
+        tinted_pixmap.setDevicePixelRatio(pixmap.devicePixelRatio())
+        tinted_pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(tinted_pixmap)
+        painter.drawPixmap(0, 0, pixmap)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+        painter.fillRect(tinted_pixmap.rect(), QColor("#ff9300"))
+        painter.end()
+
+        cui.hysCompensationErrorLabel.setPixmap(tinted_pixmap)
+
+    
+    def clear_hys_compensation_error_icon(self):
+        cui = self.ui.controllerStructureWidget.ui
+        cui.hysCompensationErrorLabel.clear()
 
 
     async def update_resonance_ui_from_device(self):
@@ -970,6 +1034,8 @@ class NV200Widget(QWidget):
         cui.spiSrcComboBox.applyfunc = lambda value: dev.set_spi_monitor_source(SPIMonitorSource(value))
 
         await self.update_hysteresis_ui()
+        await self.update_controller_version_ui()
+
         
     def actuator_backup_path(self) -> Path:
         """
