@@ -3045,3 +3045,18 @@ AboutDialog QLabel#applicationLogoLabel
 {
     padding-right: 40px;
 }
+
+
+#tipWidget
+{
+    background: {{backgroundColor}};
+    border: 1px solid {{accentColor}};
+}
+
+
+#tipWidget QPushButton
+{
+    background: transparent;
+    border: none;
+    outline: none;
+}

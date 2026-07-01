@@ -424,7 +424,7 @@ class NV200Widget(QWidget):
         self._hysteresis_button_default_text = cui.hysOptimizationButton.text()
         cui.hysOptimizationButton.setIconSize(QSize(self.HYS_IDENT_SPINNER_ICON_SIZE, self.HYS_IDENT_SPINNER_ICON_SIZE))
         cui.hysOptimizationButton.clicked.connect(safe_asyncslot(self.handle_hysteresis_identification))
-
+        self.ui.controllerStructureWidget.display_tip(False)
         
         def restore_pcf_func(s):
             """
@@ -787,6 +787,7 @@ class NV200Widget(QWidget):
         self.settings_widget_change_tracker.backup_current_values("previous")
         await self.update_resonance_ui_from_device()
         await self.update_resonance_voltages_ui()
+        await self.display_hysteresis_tip()
         self._identification_ran = False
 
     
@@ -810,6 +811,34 @@ class NV200Widget(QWidget):
         if available:
             hys_enabled = await self.device.get_hysteresis_compensation()
             cui.hysenToggleWidget.set_current_index(1 if hys_enabled else 0)
+            
+            if hys_enabled:
+                self.ui.controllerStructureWidget.display_tip(False)
+
+
+    async def display_hysteresis_tip(self):
+        """
+        Asynchronously checks if hysteresis compensation is available and displays a tip in the UI if it is.
+        """
+        available = await self.check_hys_compensation_available()
+        
+        # If hysteresis compensation is not available, we don't need to show the tip
+        if not available:
+            self.ui.controllerStructureWidget.display_tip(False)
+            return
+        
+        enabled = await self.device.get_hysteresis_compensation()
+
+        # If hysteresis compensation is already enabled, we don't need to show the tip
+        if enabled:
+            self.ui.controllerStructureWidget.display_tip(False)
+            return
+
+        self.ui.controllerStructureWidget.display_tip(
+            True,
+            "Tip: Hysteresis compensation",
+            "Hysteresis compensation is available for this actuator. Enabling it can greatly improve tracking accuracy."
+        )
 
 
     async def check_hys_compensation_available(self) -> bool:
@@ -900,7 +929,7 @@ class NV200Widget(QWidget):
         cui = self.ui.controllerStructureWidget.ui
         cui.hysCompensationErrorLabel.clear()
 
-    
+
     def handle_hysen_clicked(self, index: int):
         """
         Handles the event when the hysteresis compensation toggle is changed in the UI.

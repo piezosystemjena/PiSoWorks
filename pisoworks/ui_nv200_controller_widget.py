@@ -16,8 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboBox,
-    QDoubleSpinBox, QFrame, QLabel, QPushButton,
-    QSizePolicy, QSpinBox, QWidget)
+    QDoubleSpinBox, QFrame, QHBoxLayout, QLabel,
+    QPushButton, QSizePolicy, QSpinBox, QVBoxLayout,
+    QWidget)
 
 from pisoworks.svg_cycle_widget import SvgCycleWidget
 import pisoworks.pisoworks_rc
@@ -155,6 +156,58 @@ class Ui_nv200ControllerWidget(object):
         self.hysCompensationErrorLabel.setObjectName(u"hysCompensationErrorLabel")
         self.hysCompensationErrorLabel.setGeometry(QRect(717, 129, 32, 32))
         self.hysCompensationErrorLabel.setStyleSheet(u"")
+        self.tipWidget = QWidget(nv200ControllerWidget)
+        self.tipWidget.setObjectName(u"tipWidget")
+        self.tipWidget.setGeometry(QRect(837, 85, 200, 68))
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.tipWidget.sizePolicy().hasHeightForWidth())
+        self.tipWidget.setSizePolicy(sizePolicy1)
+        self.tipWidget.setStyleSheet(u"")
+        self.horizontalLayout = QHBoxLayout(self.tipWidget)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.horizontalLayout.setContentsMargins(-1, 0, -1, 0)
+        self.tipIcon = QLabel(self.tipWidget)
+        self.tipIcon.setObjectName(u"tipIcon")
+        self.tipIcon.setMaximumSize(QSize(32, 16777215))
+
+        self.horizontalLayout.addWidget(self.tipIcon)
+
+        self.tipTextWidget = QWidget(self.tipWidget)
+        self.tipTextWidget.setObjectName(u"tipTextWidget")
+        self.verticalLayout = QVBoxLayout(self.tipTextWidget)
+        self.verticalLayout.setSpacing(2)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(0, 6, -1, 6)
+        self.tipHeadline = QLabel(self.tipTextWidget)
+        self.tipHeadline.setObjectName(u"tipHeadline")
+        self.tipHeadline.setMaximumSize(QSize(16777215, 20))
+        font = QFont()
+        font.setBold(True)
+        self.tipHeadline.setFont(font)
+
+        self.verticalLayout.addWidget(self.tipHeadline)
+
+        self.tipText = QLabel(self.tipTextWidget)
+        self.tipText.setObjectName(u"tipText")
+        font1 = QFont()
+        font1.setBold(False)
+        self.tipText.setFont(font1)
+        self.tipText.setWordWrap(True)
+
+        self.verticalLayout.addWidget(self.tipText)
+
+
+        self.horizontalLayout.addWidget(self.tipTextWidget)
+
+        self.tipClose = QPushButton(self.tipWidget)
+        self.tipClose.setObjectName(u"tipClose")
+        self.tipClose.setMaximumSize(QSize(20, 20))
+        self.tipClose.setStyleSheet(u"")
+
+        self.horizontalLayout.addWidget(self.tipClose)
+
 
         self.retranslateUi(nv200ControllerWidget)
 
@@ -233,6 +286,13 @@ class Ui_nv200ControllerWidget(object):
 #endif // QT_CONFIG(tooltip)
         self.hysOptimizationButton.setText(QCoreApplication.translate("nv200ControllerWidget", u"Run identification", None))
         self.controllerVersionLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"Controller Version: Unknown", None))
+#if QT_CONFIG(tooltip)
+        self.hysCompensationErrorLabel.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to the controllers firmware being too low.</p><p>Using PCF values as fallback.</p></body></html>", None))
+#endif // QT_CONFIG(tooltip)
         self.hysCompensationErrorLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"ERROR", None))
+        self.tipIcon.setText(QCoreApplication.translate("nv200ControllerWidget", u"Icon", None))
+        self.tipHeadline.setText(QCoreApplication.translate("nv200ControllerWidget", u"Tip", None))
+        self.tipText.setText(QCoreApplication.translate("nv200ControllerWidget", u"Tip Text", None))
+        self.tipClose.setText(QCoreApplication.translate("nv200ControllerWidget", u"x", None))
     # retranslateUi
 
