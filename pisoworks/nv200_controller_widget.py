@@ -1,7 +1,7 @@
 from pathlib import Path
 from PySide6.QtWidgets import QFrame
-from PySide6.QtGui import QPainter, QPixmap
-from PySide6.QtCore import QSize, Signal, QTimer
+from PySide6.QtGui import QPainter, QPixmap, QColor
+from PySide6.QtCore import QSize, Signal, QTimer, Qt
 import qtass
 
 from pisoworks.ui_nv200_controller_widget import Ui_nv200ControllerWidget
@@ -116,6 +116,36 @@ class Nv200ControllerWidget(QFrame):
 
     def minimumSizeHint(self):
         return QSize(10, 10)
+        
+
+    def display_hysteresis_error(self, show: bool, text: str = ""):
+        if not show:
+            self.ui.hysCompensationErrorLabel.setVisible(False)
+            self.ui.hysCompensationErrorLabel.setToolTip("")
+            return
+        
+        tooltip_text = f"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>{text}</p><p>Using PCF values as fallback.</p></body></html>"
+        
+        self.display_hys_compensation_error_icon()
+        self.ui.hysCompensationErrorLabel.setToolTip(tooltip_text)
+
+    
+    def display_hys_compensation_error_icon(self):
+        ui = self.ui
+
+        # Get a orange warning icon
+        pixmap = pisoworks.ui_helpers.get_icon("warning", fill=False).pixmap(QSize(24, 24))
+        tinted_pixmap = QPixmap(pixmap.size())
+        tinted_pixmap.setDevicePixelRatio(pixmap.devicePixelRatio())
+        tinted_pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(tinted_pixmap)
+        painter.drawPixmap(0, 0, pixmap)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
+        painter.fillRect(tinted_pixmap.rect(), QColor("#ff9300"))
+        painter.end()
+
+        ui.hysCompensationErrorLabel.setPixmap(tinted_pixmap)
 
 
     def display_tip(self, show: bool, title: str = "", text: str = ""):
@@ -196,4 +226,3 @@ class Nv200ControllerWidget(QFrame):
         self.update_tip_widget_size()
         self.anchor_tip_widget()
         self.apply_pending_tip_widget_resize()
-        

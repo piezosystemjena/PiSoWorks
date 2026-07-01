@@ -881,48 +881,22 @@ class NV200Widget(QWidget):
         return can_enable
 
 
+
     def update_hysteresis_error_ui(self, availability):
-        cui = self.ui.controllerStructureWidget.ui
+        text = ""
         
         if availability == HysteresisCompensationAvailability.AVAILABLE:
-            self.clear_hys_compensation_error_icon()
-            cui.hysCompensationErrorLabel.setToolTip("")
-
-        elif availability == HysteresisCompensationAvailability.IDENTIFICATION_ERROR:
-            self.display_hys_compensation_error_icon()
-            cui.hysCompensationErrorLabel.setToolTip(
-                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again.</p><p>Using PCF values as fallback.</p></body></html>"
-            )
+            self.ui.controllerStructureWidget.display_hysteresis_error(False)
+            return
         
+        if availability == HysteresisCompensationAvailability.IDENTIFICATION_ERROR:
+            text = "Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again."
         elif availability == HysteresisCompensationAvailability.INVALID_FW_VERSION:
-            self.display_hys_compensation_error_icon()
-            cui.hysCompensationErrorLabel.setToolTip(
-                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0).</p><p>Using PCF values as fallback.</p></body></html>"
-            )
-
+            text = "Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0)"
         elif availability == HysteresisCompensationAvailability.NO_POSITION_SENSOR:
-            self.display_hys_compensation_error_icon()
-            cui.hysCompensationErrorLabel.setToolTip(
-                "<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation because the actuator lacks a position sensor.</p><p>Using PCF values as fallback.</p></body></html>"
-            )
+            text = "Cannot enable hysteresis compensation because the actuator lacks a position sensor."
 
-    
-    def display_hys_compensation_error_icon(self):
-        cui = self.ui.controllerStructureWidget.ui
-
-        # Get a orange warning icon
-        pixmap = get_icon("warning", fill=False).pixmap(QSize(24, 24))
-        tinted_pixmap = QPixmap(pixmap.size())
-        tinted_pixmap.setDevicePixelRatio(pixmap.devicePixelRatio())
-        tinted_pixmap.fill(Qt.GlobalColor.transparent)
-
-        painter = QPainter(tinted_pixmap)
-        painter.drawPixmap(0, 0, pixmap)
-        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
-        painter.fillRect(tinted_pixmap.rect(), QColor("#ff9300"))
-        painter.end()
-
-        cui.hysCompensationErrorLabel.setPixmap(tinted_pixmap)
+        self.ui.controllerStructureWidget.display_hysteresis_error(True, text)
 
     
     def clear_hys_compensation_error_icon(self):
