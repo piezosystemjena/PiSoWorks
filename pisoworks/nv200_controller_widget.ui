@@ -508,6 +508,9 @@
      <height>32</height>
     </rect>
    </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation error&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Cannot enable hysteresis compensation due to the controllers firmware being too low.&lt;/p&gt;&lt;p&gt;Using PCF values as fallback.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
    <property name="styleSheet">
     <string notr="true"/>
    </property>

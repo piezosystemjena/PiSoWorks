@@ -101,6 +101,7 @@ class NV200Widget(QWidget):
         self._hysteresis_button_default_text = ""
         self._controller_param_widgets: Dict[str, QWidget] = {}
         self._custom_waveform: WaveformGenerator.WaveformData = WaveformGenerator.WaveformData() # empty list
+        self._identification_ran = False  # Flag to track if the hysteresis identification has been run at least once
    
         self.ui = Ui_NV200Widget()
 
@@ -382,6 +383,11 @@ class NV200Widget(QWidget):
         ui.restoreDefaultButton.setIconSize(QSize(24, 24))
         ui.restoreDefaultButton.setIcon(get_icon("settings_backup_restore", size=24, fill=True))
         ui.restoreDefaultButton.clicked.connect(safe_asyncslot(self.restore_default_settings))
+
+        cui = self.ui.controllerStructureWidget.ui
+
+        cui.hysenToggleWidget.clicked.connect(self.handle_hysen_clicked)
+
 
         self.init_monsrc_combobox()
         self.init_spimonitor_combobox()
@@ -781,6 +787,7 @@ class NV200Widget(QWidget):
         self.settings_widget_change_tracker.backup_current_values("previous")
         await self.update_resonance_ui_from_device()
         await self.update_resonance_voltages_ui()
+        self._identification_ran = False
 
     
     async def update_controller_version_ui(self):
@@ -892,6 +899,35 @@ class NV200Widget(QWidget):
     def clear_hys_compensation_error_icon(self):
         cui = self.ui.controllerStructureWidget.ui
         cui.hysCompensationErrorLabel.clear()
+
+    
+    def handle_hysen_clicked(self, index: int):
+        """
+        Handles the event when the hysteresis compensation toggle is changed in the UI.
+
+        Args:
+            index (int): The index of the selected option in the toggle widget.
+        """
+        hys_enabled = (index == 1)
+        
+        if hys_enabled and not self._identification_ran:
+            self.ask_hysteresis_identification()
+    
+
+    def ask_hysteresis_identification(self) -> bool:
+        """
+        Asks the user whether to run the hysteresis identification routine.
+        """
+        reply = QMessageBox.question(
+            self.parent(),
+            "Hysteresis identification",
+            "The hysteresis identification routine has not been run yet for this actuator.\n\nShould it be run now?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+        
+        if reply == QMessageBox.Yes:
+            safe_asyncslot(self.handle_hysteresis_identification)()
+            return True
 
 
     async def update_resonance_ui_from_device(self):
@@ -1030,11 +1066,12 @@ class NV200Widget(QWidget):
         set_combobox_index_by_value(cui.monsrcComboBox, await dev.get_analog_monitor_source())
         cui.monsrcComboBox.applyfunc = lambda value: dev.set_analog_monitor_source(AnalogMonitorSource(value))
         set_combobox_index_by_value(cui.spiSrcComboBox, await dev.get_spi_monitor_source())
-        self.settings_widget_change_tracker.reset()
         cui.spiSrcComboBox.applyfunc = lambda value: dev.set_spi_monitor_source(SPIMonitorSource(value))
 
         await self.update_hysteresis_ui()
         await self.update_controller_version_ui()
+
+        self.settings_widget_change_tracker.reset()
 
         
     def actuator_backup_path(self) -> Path:
@@ -1087,8 +1124,8 @@ class NV200Widget(QWidget):
 
         try:
             await self.start_hysteresis_identification()
-            await self.update_hysteresis_ui()
-            
+            await self.check_hys_compensation_available()
+
         except Exception as e:
             self.status_message.emit(f"Error running hysteresis identification: {e}", 2000)
 
@@ -1137,6 +1174,8 @@ class NV200Widget(QWidget):
         try:
             await self.device.start_hysteresis_identification()
             await self.device.await_hysteresis_identification_completion()
+
+            self._identification_ran = True
         finally:
             self.set_hysteresis_identification_busy(False)
 
