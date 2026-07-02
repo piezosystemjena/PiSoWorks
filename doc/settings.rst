@@ -110,6 +110,34 @@ then adjust the PID Gains **kp**, **ki** and **kd** :guinum:`❷`.
    If the system begins to oscillate, switch to open loop mode immediately, then reset to stable values again.
 
 
+Pre Controller Options
+^^^^^^^^^^^^^^^^^^^^^^
+
+In addition to the PID gains, the NV200 provides two pre controller options that can be used to improve motion behavior
+before the main PID loop reacts:
+
+- **Legacy PCF factors** for position, velocity, and acceleration feed-forward
+- **Hysteresis compensation** for reducing actuator hysteresis effects
+
+The legacy PCF mode uses the three feedforward parameters :guilabel:`pcf_x`, :guilabel:`pcf_v` and
+:guilabel:`pcf_a` to add position-, velocity- and acceleration-dependent contributions to the control output :guinum:`❸`.
+These values are available for manual tuning and are also used as a fallback whenever hysteresis compensation
+is disabled or cannot be enabled.
+
+If supported by the connected actuator and controller firmware, hysteresis compensation can be enabled in the
+pre controller section :guinum:`❹`. When available, it is highly recommended to use this feature, as it can significantly improve
+tracking accuracy. It is recommended to run the hysteresis identification routine at least once using the 
+:guilabel:`Run identification` button, to achieve best performance.
+When hysteresis compensation is enabled at startup, the controller will automatically run the identification routine 
+when setting up the actuator. 
+
+.. note::
+
+   Hysteresis compensation requires a position sensor and a compatible firmware version (1.2.0 or higher). 
+   If the identification routine reports an error, try rerunning the identification routine. If the issue persists, 
+   please contact piezosystem jena support for assistance.
+
+
 Slew Rate
 ---------------------------
 
