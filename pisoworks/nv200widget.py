@@ -892,7 +892,7 @@ class NV200Widget(QWidget):
         if availability == HysteresisCompensationAvailability.IDENTIFICATION_ERROR:
             text = "Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again."
         elif availability == HysteresisCompensationAvailability.INVALID_FW_VERSION:
-            text = "Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0)"
+            text = "Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0)."
         elif availability == HysteresisCompensationAvailability.NO_POSITION_SENSOR:
             text = "Cannot enable hysteresis compensation because the actuator lacks a position sensor."
 
