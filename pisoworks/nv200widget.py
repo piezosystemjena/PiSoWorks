@@ -37,7 +37,7 @@ from nv200.connection_utils import connect_to_detected_device
 from nv200.waveform_generator import WaveformGenerator, WaveformType, WaveformUnit
 from nv200.analysis import ResonanceAnalyzer
 from nv200.utils import DeviceParamFile
-from nv200.shared_types import HysteresisCompensationAvailability
+from nv200.shared_types import TrueTraceAvailability
 from pisoworks.input_widget_change_tracker import InputWidgetChangeTracker
 from pisoworks.svg_cycle_widget import SvgCycleWidget
 from pisoworks.mplcanvas import MplWidget, MplCanvas
@@ -845,17 +845,17 @@ class NV200Widget(QWidget):
         """
         Asynchronously checks if hysteresis compensation can be enabled on the connected device and updates the UI accordingly.
         """
-        availability = await self.device.get_hysteresis_compensation_availability()
+        availability = await self.device.get_true_trace_availability()
         supported = False
         can_enable = False
 
         if availability in [
-            HysteresisCompensationAvailability.AVAILABLE,
-            HysteresisCompensationAvailability.IDENTIFICATION_ERROR
+            TrueTraceAvailability.AVAILABLE,
+            TrueTraceAvailability.IDENTIFICATION_ERROR
         ]:
             supported = True
 
-        if availability == HysteresisCompensationAvailability.AVAILABLE:
+        if availability == TrueTraceAvailability.AVAILABLE:
             can_enable = True
 
         # Update error UI based on the availability status
@@ -885,16 +885,18 @@ class NV200Widget(QWidget):
     def update_hysteresis_error_ui(self, availability):
         text = ""
         
-        if availability == HysteresisCompensationAvailability.AVAILABLE:
+        if availability == TrueTraceAvailability.AVAILABLE:
             self.ui.controllerStructureWidget.display_hysteresis_error(False)
             return
         
-        if availability == HysteresisCompensationAvailability.IDENTIFICATION_ERROR:
+        if availability == TrueTraceAvailability.IDENTIFICATION_ERROR:
             text = "Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again."
-        elif availability == HysteresisCompensationAvailability.INVALID_FW_VERSION:
+        elif availability == TrueTraceAvailability.INVALID_FW_VERSION:
             text = "Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0)."
-        elif availability == HysteresisCompensationAvailability.NO_POSITION_SENSOR:
+        elif availability == TrueTraceAvailability.NO_POSITION_SENSOR:
             text = "Cannot enable hysteresis compensation because the actuator lacks a position sensor."
+        elif availability == TrueTraceAvailability.INVALID_LICENSE:
+            text = "Cannot enable hysteresis compensation due to it not being licensed on this device."
 
         self.ui.controllerStructureWidget.display_hysteresis_error(True, text)
 
