@@ -461,7 +461,7 @@
     </rect>
    </property>
    <property name="toolTip">
-    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable hysteresis compensation. This greatly increases tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable TrueTrace hysteresis compensation. This greatly increases tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable TrueTrace, several conditions must be fulfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="styleSheet">
     <string notr="true">#hysenToggleWidget {background: #80ff0000;}</string>
@@ -477,7 +477,7 @@
     </rect>
    </property>
    <property name="toolTip">
-    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis identification&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Run the internal automatic hysteresis identification routine. This will cause the actuator to move momentarily.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To use hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace identification&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Run the internal automatic TrueTrace hysteresis identification routine. This will cause the actuator to move momentarily.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To use TrueTrace hysteresis compensation, several conditions must be fulfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="text">
     <string>Run identification</string>
@@ -509,7 +509,7 @@
     </rect>
    </property>
    <property name="toolTip">
-    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Hysteresis compensation error&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Cannot enable hysteresis compensation due to the controllers firmware being too low.&lt;/p&gt;&lt;p&gt;Using PCF values as fallback.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace error&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Cannot enable TrueTrace hysteresis compensation due to the controller's firmware being too low.&lt;/p&gt;&lt;p&gt;Using PCF values as fallback.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
    </property>
    <property name="styleSheet">
     <string notr="true"/>

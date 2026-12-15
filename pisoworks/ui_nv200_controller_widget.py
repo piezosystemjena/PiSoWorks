@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'nv200_controller_widget.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.9.2
+## Created by: Qt User Interface Compiler version 6.11.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -279,15 +279,15 @@ class Ui_nv200ControllerWidget(object):
         self.clToggleWidget.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Control Loop Mode</span></p><p>Selects between open-loop and closed-loop control modes for the PID controller.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.hysenToggleWidget.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation</span></p><p>Enable or disable hysteresis compensation. This greatly increases tracking performance. </p><p>Options:<br/>0 = Disabled (Use legacy pcf values)<br/>1 = Enabled</p><p><span style=\" font-weight:700;\">Note: </span>To enable hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.</p></body></html>", None))
+        self.hysenToggleWidget.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">TrueTrace</span></p><p>Enable or disable TrueTrace hysteresis compensation. This greatly increases tracking performance. </p><p>Options:<br/>0 = Disabled (Use legacy pcf values)<br/>1 = Enabled</p><p><span style=\" font-weight:700;\">Note: </span>To enable TrueTrace, several conditions must be fulfilled. Check the manual for more information.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.hysOptimizationButton.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis identification</span></p><p>Run the internal automatic hysteresis identification routine. This will cause the actuator to move momentarily.</p><p><span style=\" font-weight:700;\">Note: </span>To use hysteresis compensation, several conditions must be fullfilled. Check the manual for more information.</p></body></html>", None))
+        self.hysOptimizationButton.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">TrueTrace identification</span></p><p>Run the internal automatic TrueTrace hysteresis identification routine. This will cause the actuator to move momentarily.</p><p><span style=\" font-weight:700;\">Note: </span>To use TrueTrace hysteresis compensation, several conditions must be fulfilled. Check the manual for more information.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.hysOptimizationButton.setText(QCoreApplication.translate("nv200ControllerWidget", u"Run identification", None))
         self.controllerVersionLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"Controller Version: Unknown", None))
 #if QT_CONFIG(tooltip)
-        self.hysCompensationErrorLabel.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>Cannot enable hysteresis compensation due to the controllers firmware being too low.</p><p>Using PCF values as fallback.</p></body></html>", None))
+        self.hysCompensationErrorLabel.setToolTip(QCoreApplication.translate("nv200ControllerWidget", u"<html><head/><body><p><span style=\" font-weight:700;\">TrueTrace error</span></p><p>Cannot enable TrueTrace hysteresis compensation due to the controller's firmware being too low.</p><p>Using PCF values as fallback.</p></body></html>", None))
 #endif // QT_CONFIG(tooltip)
         self.hysCompensationErrorLabel.setText(QCoreApplication.translate("nv200ControllerWidget", u"ERROR", None))
         self.tipIcon.setText(QCoreApplication.translate("nv200ControllerWidget", u"Icon", None))

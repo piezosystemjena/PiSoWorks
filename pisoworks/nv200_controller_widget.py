@@ -124,7 +124,7 @@ class Nv200ControllerWidget(QFrame):
             self.ui.hysCompensationErrorLabel.setToolTip("")
             return
         
-        tooltip_text = f"<html><head/><body><p><span style=\" font-weight:700;\">Hysteresis compensation error</span></p><p>{text}</p><p>Using PCF values as fallback.</p></body></html>"
+        tooltip_text = f"<html><head/><body><p><span style=\" font-weight:700;\">TrueTrace error</span></p><p>{text}</p><p>Using PCF values as fallback.</p></body></html>"
         
         self.display_hys_compensation_error_icon()
         self.ui.hysCompensationErrorLabel.setToolTip(tooltip_text)

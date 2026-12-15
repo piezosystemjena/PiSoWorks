@@ -836,8 +836,8 @@ class NV200Widget(QWidget):
 
         self.ui.controllerStructureWidget.display_tip(
             True,
-            "Tip: Hysteresis compensation",
-            "Hysteresis compensation is available for this actuator. Enabling it can greatly improve tracking accuracy."
+            "Tip: TrueTrace",
+            "TrueTrace hysteresis compensation is available for this actuator. Enabling it can greatly improve tracking accuracy."
         )
 
 
@@ -890,13 +890,13 @@ class NV200Widget(QWidget):
             return
         
         if availability == TrueTraceAvailability.IDENTIFICATION_ERROR:
-            text = "Cannot enable hysteresis compensation due to an error during the identification routine. Try running the identification again."
+            text = "Cannot enable TrueTrace due to an error during the identification routine. Try running the identification again."
         elif availability == TrueTraceAvailability.INVALID_FW_VERSION:
-            text = "Cannot enable hysteresis compensation due to the controller's firmware version being too low (&lt;1.2.0)."
+            text = "Cannot enable TrueTrace due to the controller's firmware version being too low (&lt;1.2.0)."
         elif availability == TrueTraceAvailability.NO_POSITION_SENSOR:
-            text = "Cannot enable hysteresis compensation because the actuator lacks a position sensor."
+            text = "Cannot enable TrueTrace because the actuator lacks a position sensor."
         elif availability == TrueTraceAvailability.INVALID_LICENSE:
-            text = "Cannot enable hysteresis compensation due to it not being licensed on this device."
+            text = "Cannot enable TrueTrace due to it not being licensed on this device."
 
         self.ui.controllerStructureWidget.display_hysteresis_error(True, text)
 
@@ -908,7 +908,7 @@ class NV200Widget(QWidget):
 
     def handle_hysen_clicked(self, index: int):
         """
-        Handles the event when the hysteresis compensation toggle is changed in the UI.
+        Handles the event when the TrueTrace hysteresis compensation toggle is changed in the UI.
 
         Args:
             index (int): The index of the selected option in the toggle widget.
@@ -921,12 +921,12 @@ class NV200Widget(QWidget):
 
     def ask_hysteresis_identification(self) -> bool:
         """
-        Asks the user whether to run the hysteresis identification routine.
+        Asks the user whether to run the TrueTrace hysteresis identification routine.
         """
         reply = QMessageBox.question(
             self.parent(),
-            "Hysteresis identification",
-            "The hysteresis identification routine has not been run yet for this actuator.\n\nShould it be run now?",
+            "TrueTrace identification",
+            "The TrueTrace hysteresis identification routine has not been run yet for this actuator.\n\nShould it be run now?",
             QMessageBox.Yes | QMessageBox.No
         )
         
