@@ -17,15 +17,13 @@
    <bool>false</bool>
   </property>
   <property name="styleSheet">
-   <string notr="true">#nv200ControllerWidget{
-background-image: url(:/assets/images/nv200_controller_structure.png);
-background-repeat: no-repeat;}</string>
+   <string notr="true"/>
   </property>
   <widget class="QDoubleSpinBox" name="srSpinBox">
    <property name="geometry">
     <rect>
      <x>245</x>
-     <y>90</y>
+     <y>159</y>
      <width>75</width>
      <height>24</height>
     </rect>
@@ -55,8 +53,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="setlpfSpinBox">
    <property name="geometry">
     <rect>
-     <x>352</x>
-     <y>109</y>
+     <x>351</x>
+     <y>178</y>
      <width>106</width>
      <height>24</height>
     </rect>
@@ -74,8 +72,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QCheckBox" name="notchonCheckBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>156</y>
+     <x>831</x>
+     <y>232</y>
      <width>96</width>
      <height>20</height>
     </rect>
@@ -96,8 +94,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="notchbSpinBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>213</y>
+     <x>831</x>
+     <y>290</y>
      <width>118</width>
      <height>24</height>
     </rect>
@@ -115,8 +113,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QSpinBox" name="notchfSpinBox">
    <property name="geometry">
     <rect>
-     <x>811</x>
-     <y>183</y>
+     <x>831</x>
+     <y>260</y>
      <width>118</width>
      <height>24</height>
     </rect>
@@ -135,7 +133,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>196</y>
+     <y>265</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -168,8 +166,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfxSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>82</y>
+     <x>528</x>
+     <y>151</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -199,8 +197,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QCheckBox" name="setlponCheckBox">
    <property name="geometry">
     <rect>
-     <x>352</x>
-     <y>80</y>
+     <x>351</x>
+     <y>150</y>
      <width>96</width>
      <height>20</height>
     </rect>
@@ -218,8 +216,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfvSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>46</y>
+     <x>528</x>
+     <y>115</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -250,7 +248,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>226</y>
+     <y>295</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -287,8 +285,8 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>351</x>
-     <y>216</y>
-     <width>110</width>
+     <y>285</y>
+     <width>106</width>
      <height>24</height>
     </rect>
    </property>
@@ -317,8 +315,8 @@ background-repeat: no-repeat;}</string>
   <widget class="QDoubleSpinBox" name="pcfaSpinBox">
    <property name="geometry">
     <rect>
-     <x>527</x>
-     <y>20</y>
+     <x>528</x>
+     <y>89</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -349,7 +347,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>528</x>
-     <y>166</y>
+     <y>235</y>
      <width>120</width>
      <height>24</height>
     </rect>
@@ -386,7 +384,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>351</x>
-     <y>189</y>
+     <y>257</y>
      <width>105</width>
      <height>20</height>
     </rect>
@@ -405,7 +403,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>192</x>
-     <y>75</y>
+     <y>144</y>
      <width>40</width>
      <height>54</height>
     </rect>
@@ -420,8 +418,8 @@ background-repeat: no-repeat;}</string>
   <widget class="SvgCycleWidget" name="clToggleWidget" native="true">
    <property name="geometry">
     <rect>
-     <x>706</x>
-     <y>179</y>
+     <x>726</x>
+     <y>249</y>
      <width>65</width>
      <height>34</height>
     </rect>
@@ -437,7 +435,7 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>153</x>
-     <y>302</y>
+     <y>371</y>
      <width>148</width>
      <height>24</height>
     </rect>
@@ -447,11 +445,185 @@ background-repeat: no-repeat;}</string>
    <property name="geometry">
     <rect>
      <x>153</x>
-     <y>363</y>
+     <y>432</y>
      <width>148</width>
      <height>24</height>
     </rect>
    </property>
+  </widget>
+  <widget class="SvgCycleWidget" name="hysenToggleWidget" native="true">
+   <property name="geometry">
+    <rect>
+     <x>678</x>
+     <y>117</y>
+     <width>40</width>
+     <height>54</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable TrueTrace hysteresis compensation. This greatly increases tracking performance. &lt;/p&gt;&lt;p&gt;Options:&lt;br/&gt;0 = Disabled (Use legacy pcf values)&lt;br/&gt;1 = Enabled&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To enable TrueTrace, several conditions must be fulfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">#hysenToggleWidget {background: #80ff0000;}</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="hysOptimizationButton">
+   <property name="geometry">
+    <rect>
+     <x>528</x>
+     <y>22</y>
+     <width>120</width>
+     <height>28</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace identification&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Run the internal automatic TrueTrace hysteresis identification routine. This will cause the actuator to move momentarily.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Note: &lt;/span&gt;To use TrueTrace hysteresis compensation, several conditions must be fulfilled. Check the manual for more information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="text">
+    <string>Run identification</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="controllerVersionLabel">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>493</y>
+     <width>161</width>
+     <height>16</height>
+    </rect>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <property name="text">
+    <string>Controller Version: Unknown</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="hysCompensationErrorLabel">
+   <property name="geometry">
+    <rect>
+     <x>717</x>
+     <y>129</y>
+     <width>32</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;TrueTrace error&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Cannot enable TrueTrace hysteresis compensation due to the controller's firmware being too low.&lt;/p&gt;&lt;p&gt;Using PCF values as fallback.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <property name="text">
+    <string>ERROR</string>
+   </property>
+  </widget>
+  <widget class="QWidget" name="tipWidget" native="true">
+   <property name="geometry">
+    <rect>
+     <x>837</x>
+     <y>85</y>
+     <width>200</width>
+     <height>68</height>
+    </rect>
+   </property>
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QLabel" name="tipIcon">
+      <property name="maximumSize">
+       <size>
+        <width>32</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <property name="text">
+       <string>Icon</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="tipTextWidget" native="true">
+      <layout class="QVBoxLayout" name="verticalLayout">
+       <property name="spacing">
+        <number>2</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>6</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="tipHeadline">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>20</height>
+          </size>
+         </property>
+         <property name="font">
+          <font>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Tip</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="tipText">
+         <property name="font">
+          <font>
+           <bold>false</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Tip Text</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="tipClose">
+      <property name="maximumSize">
+       <size>
+        <width>20</width>
+        <height>20</height>
+       </size>
+      </property>
+      <property name="styleSheet">
+       <string notr="true"/>
+      </property>
+      <property name="text">
+       <string>x</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
   </widget>
  </widget>
  <customwidgets>

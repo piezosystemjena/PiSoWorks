@@ -10,7 +10,7 @@ import numpy as np
 
 from PySide6.QtWidgets import QApplication, QWidget, QMenu, QFileDialog, QSizePolicy
 from PySide6.QtCore import Qt, QSize, QObject, Signal, QTimer, QStandardPaths, QUrl
-from PySide6.QtGui import QColor, QPalette, QAction, QPixmap, QDesktopServices
+from PySide6.QtGui import QColor, QPalette, QAction, QPixmap, QDesktopServices, QIcon, QPainter
 from PySide6.QtWidgets import QDoubleSpinBox, QComboBox, QMessageBox
 import qtinter
 
@@ -37,6 +37,7 @@ from nv200.connection_utils import connect_to_detected_device
 from nv200.waveform_generator import WaveformGenerator, WaveformType, WaveformUnit
 from nv200.analysis import ResonanceAnalyzer
 from nv200.utils import DeviceParamFile
+from nv200.shared_types import TrueTraceAvailability
 from pisoworks.input_widget_change_tracker import InputWidgetChangeTracker
 from pisoworks.svg_cycle_widget import SvgCycleWidget
 from pisoworks.mplcanvas import MplWidget, MplCanvas
@@ -76,6 +77,10 @@ class NV200Widget(QWidget):
     DEFAULT_RECORDING_DURATION_MS : int = 120  # Default recording duration in milliseconds
     browse_dev_param_action : QAction | None = None
 
+    HYS_IDENT_SPINNER_INTERVAL = 20  # milliseconds
+    HYS_IDENT_SPINNER_STEP = 5  # degrees per interval
+    HYS_IDENT_SPINNER_ICON_SIZE = 20  # pixels
+
     def __init__(self, parent=None):
         super().__init__(parent)
         
@@ -91,8 +96,12 @@ class NV200Widget(QWidget):
         self.waveform_widget_change_tracker: InputWidgetChangeTracker = InputWidgetChangeTracker(self)
         self._last_waveform_freq_hz: float = 1.0
         self._hysteresis_rec_cycles: int = 1  # number of recorded cycles for hysteresis measurement
+        self._hysteresis_identification_running = False
+        self._hysteresis_spinner_angle = 0
+        self._hysteresis_button_default_text = ""
         self._controller_param_widgets: Dict[str, QWidget] = {}
         self._custom_waveform: WaveformGenerator.WaveformData = WaveformGenerator.WaveformData() # empty list
+        self._identification_ran = False  # Flag to track if the hysteresis identification has been run at least once
    
         self.ui = Ui_NV200Widget()
 
@@ -105,6 +114,10 @@ class NV200Widget(QWidget):
 
         ui = self.ui
         ui.setupUi(self)
+
+        self._hysteresis_spinner_timer = QTimer(self)
+        self._hysteresis_spinner_timer.setInterval(self.HYS_IDENT_SPINNER_INTERVAL)
+        self._hysteresis_spinner_timer.timeout.connect(self.update_hysteresis_button_spinner)
 
         ui.tabWidget.setCurrentIndex(TabWidgetTabs.EASY_MODE.value)
         ui.stackedWidget.setCurrentIndex(TabWidgetTabs.EASY_MODE.value)
@@ -371,6 +384,11 @@ class NV200Widget(QWidget):
         ui.restoreDefaultButton.setIcon(get_icon("settings_backup_restore", size=24, fill=True))
         ui.restoreDefaultButton.clicked.connect(safe_asyncslot(self.restore_default_settings))
 
+        cui = self.ui.controllerStructureWidget.ui
+
+        cui.hysenToggleWidget.clicked.connect(self.handle_hysen_clicked)
+
+
         self.init_monsrc_combobox()
         self.init_spimonitor_combobox()
         self.init_waveform_combobox()
@@ -403,6 +421,10 @@ class NV200Widget(QWidget):
         cui.pcfaSpinBox.setProperty(prop_name, "pcf")
         cui.pcfaSpinBox.export_func = lambda: f"{cui.pcfxSpinBox.value()},{cui.pcfvSpinBox.value()},{cui.pcfaSpinBox.value()}"
 
+        self._hysteresis_button_default_text = cui.hysOptimizationButton.text()
+        cui.hysOptimizationButton.setIconSize(QSize(self.HYS_IDENT_SPINNER_ICON_SIZE, self.HYS_IDENT_SPINNER_ICON_SIZE))
+        cui.hysOptimizationButton.clicked.connect(safe_asyncslot(self.handle_hysteresis_identification))
+        self.ui.controllerStructureWidget.display_tip(False)
         
         def restore_pcf_func(s):
             """
@@ -418,6 +440,7 @@ class NV200Widget(QWidget):
 
         cui.pcfaSpinBox.restore_func = restore_pcf_func
 
+        cui.hysenToggleWidget.setProperty(prop_name, "hysen")
         cui.clToggleWidget.setProperty(prop_name, "cl")
         cui.modsrcToggleWidget.setProperty(prop_name, "modsrc")
         cui.monsrcComboBox.setProperty(prop_name, "monsrc")
@@ -764,6 +787,152 @@ class NV200Widget(QWidget):
         self.settings_widget_change_tracker.backup_current_values("previous")
         await self.update_resonance_ui_from_device()
         await self.update_resonance_voltages_ui()
+        await self.display_hysteresis_tip()
+        self._identification_ran = False
+
+    
+    async def update_controller_version_ui(self):
+        """
+        Asynchronously updates the controller version information in the UI based on the connected device's firmware version.
+        """
+        cui = self.ui.controllerStructureWidget.ui
+        version = await self.device.get_fw_version()
+        cui.controllerVersionLabel.setText(f"Controller Version: v{version[0]}.{version[1]}.{version[2]}")
+
+
+    async def update_hysteresis_ui(self):
+        """
+        Asynchronously initializes the hysteresis compensation UI elements based on the device's capabilities 
+        and current state.
+        """
+        available = await self.check_hys_compensation_available()
+
+        cui = self.ui.controllerStructureWidget.ui
+        if available:
+            hys_enabled = await self.device.get_hysteresis_compensation()
+            cui.hysenToggleWidget.set_current_index(1 if hys_enabled else 0)
+            
+            if hys_enabled:
+                self.ui.controllerStructureWidget.display_tip(False)
+
+
+    async def display_hysteresis_tip(self):
+        """
+        Asynchronously checks if hysteresis compensation is available and displays a tip in the UI if it is.
+        """
+        available = await self.check_hys_compensation_available()
+        
+        # If hysteresis compensation is not available, we don't need to show the tip
+        if not available:
+            self.ui.controllerStructureWidget.display_tip(False)
+            return
+        
+        enabled = await self.device.get_hysteresis_compensation()
+
+        # If hysteresis compensation is already enabled, we don't need to show the tip
+        if enabled:
+            self.ui.controllerStructureWidget.display_tip(False)
+            return
+
+        self.ui.controllerStructureWidget.display_tip(
+            True,
+            "Tip: TrueTrace",
+            "TrueTrace hysteresis compensation is available for this actuator. Enabling it can greatly improve tracking accuracy."
+        )
+
+
+    async def check_hys_compensation_available(self) -> bool:
+        """
+        Asynchronously checks if hysteresis compensation can be enabled on the connected device and updates the UI accordingly.
+        """
+        availability = await self.device.get_true_trace_availability()
+        supported = False
+        can_enable = False
+
+        if availability in [
+            TrueTraceAvailability.AVAILABLE,
+            TrueTraceAvailability.IDENTIFICATION_ERROR
+        ]:
+            supported = True
+
+        if availability == TrueTraceAvailability.AVAILABLE:
+            can_enable = True
+
+        # Update error UI based on the availability status
+        self.update_hysteresis_error_ui(availability)
+
+        # Update the UI to reflect whether hysteresis compensation is supported
+        cui = self.ui.controllerStructureWidget.ui
+
+        cui.hysOptimizationButton.setEnabled(supported)
+        cui.hysenToggleWidget.setEnabled(supported)
+
+        if not supported:
+            cui.hysenToggleWidget.set_current_index(0)
+            return False
+
+        # Update the UI to reflect whether hysteresis compensation can be enabled
+        cui = self.ui.controllerStructureWidget.ui
+        cui.hysenToggleWidget.setEnabled(can_enable)
+
+        if not can_enable:
+            cui.hysenToggleWidget.set_current_index(0)
+
+        return can_enable
+
+
+
+    def update_hysteresis_error_ui(self, availability):
+        text = ""
+        
+        if availability == TrueTraceAvailability.AVAILABLE:
+            self.ui.controllerStructureWidget.display_hysteresis_error(False)
+            return
+        
+        if availability == TrueTraceAvailability.IDENTIFICATION_ERROR:
+            text = "Cannot enable TrueTrace due to an error during the identification routine. Try running the identification again."
+        elif availability == TrueTraceAvailability.INVALID_FW_VERSION:
+            text = "Cannot enable TrueTrace due to the controller's firmware version being too low (&lt;1.2.0)."
+        elif availability == TrueTraceAvailability.NO_POSITION_SENSOR:
+            text = "Cannot enable TrueTrace because the actuator lacks a position sensor."
+        elif availability == TrueTraceAvailability.INVALID_LICENSE:
+            text = "Cannot enable TrueTrace due to it not being licensed on this device."
+
+        self.ui.controllerStructureWidget.display_hysteresis_error(True, text)
+
+    
+    def clear_hys_compensation_error_icon(self):
+        cui = self.ui.controllerStructureWidget.ui
+        cui.hysCompensationErrorLabel.clear()
+
+
+    def handle_hysen_clicked(self, index: int):
+        """
+        Handles the event when the TrueTrace hysteresis compensation toggle is changed in the UI.
+
+        Args:
+            index (int): The index of the selected option in the toggle widget.
+        """
+        hys_enabled = (index == 1)
+        
+        if hys_enabled and not self._identification_ran:
+            self.ask_hysteresis_identification()
+    
+
+    def ask_hysteresis_identification(self) -> bool:
+        """
+        Asks the user whether to run the TrueTrace hysteresis identification routine.
+        """
+        reply = QMessageBox.question(
+            self.parent(),
+            "TrueTrace identification",
+            "The TrueTrace hysteresis identification routine has not been run yet for this actuator.\n\nShould it be run now?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+        
+        if reply == QMessageBox.Yes:
+            safe_asyncslot(self.handle_hysteresis_identification)()
+            return True
 
 
     async def update_resonance_ui_from_device(self):
@@ -889,6 +1058,8 @@ class NV200Widget(QWidget):
         cui.pcfxSpinBox.setValue(pcfgains.position)
         cui.pcfxSpinBox.applyfunc = lambda value: pid_controller.set_pcf_gains(position=value)
 
+        cui.hysenToggleWidget.applyfunc = dev.set_hysteresis_compensation
+
         pidmode = await pid_controller.get_mode()
         cui.clToggleWidget.set_current_index(pidmode.value)
         cui.clToggleWidget.applyfunc = lambda value: pid_controller.set_mode(PidLoopMode(value))
@@ -900,8 +1071,13 @@ class NV200Widget(QWidget):
         set_combobox_index_by_value(cui.monsrcComboBox, await dev.get_analog_monitor_source())
         cui.monsrcComboBox.applyfunc = lambda value: dev.set_analog_monitor_source(AnalogMonitorSource(value))
         set_combobox_index_by_value(cui.spiSrcComboBox, await dev.get_spi_monitor_source())
-        self.settings_widget_change_tracker.reset()
         cui.spiSrcComboBox.applyfunc = lambda value: dev.set_spi_monitor_source(SPIMonitorSource(value))
+
+        await self.update_hysteresis_ui()
+        await self.update_controller_version_ui()
+
+        self.settings_widget_change_tracker.reset()
+
         
     def actuator_backup_path(self) -> Path:
         """
@@ -946,6 +1122,68 @@ class NV200Widget(QWidget):
         except Exception as e:
             self.status_message.emit(f"Error backing up actuator config: {e}", 2000)
    
+
+    async def handle_hysteresis_identification(self):
+        if await self.device.is_hysteresis_identification_running():
+            return
+
+        try:
+            await self.start_hysteresis_identification()
+            await self.check_hys_compensation_available()
+
+        except Exception as e:
+            self.status_message.emit(f"Error running hysteresis identification: {e}", 2000)
+
+
+    def update_hysteresis_button_spinner(self):
+        button = self.ui.controllerStructureWidget.ui.hysOptimizationButton
+        icon_size = QSize(self.HYS_IDENT_SPINNER_ICON_SIZE, self.HYS_IDENT_SPINNER_ICON_SIZE)
+        base_icon = get_icon("sync", size=self.HYS_IDENT_SPINNER_ICON_SIZE, fill=True, color=QPalette.ColorRole.ButtonText)
+        rotated_pixmap = QPixmap(icon_size)
+        rotated_pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(rotated_pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.translate(icon_size.width() / 2.0, icon_size.height() / 2.0)
+        painter.rotate(-self._hysteresis_spinner_angle)
+        painter.translate(-icon_size.width() / 2.0, -icon_size.height() / 2.0)
+        base_icon.paint(painter, 0, 0, icon_size.width(), icon_size.height())
+        painter.end()
+
+        button.setIcon(QIcon(rotated_pixmap))
+        self._hysteresis_spinner_angle = (self._hysteresis_spinner_angle + self.HYS_IDENT_SPINNER_STEP) % 360
+
+
+    def set_hysteresis_identification_busy(self, busy: bool):
+        button = self.ui.controllerStructureWidget.ui.hysOptimizationButton
+        self._hysteresis_identification_running = busy
+
+        if busy:
+            button.setText("Identifying...")
+            self._hysteresis_spinner_angle = 0
+            self.update_hysteresis_button_spinner()
+            self._hysteresis_spinner_timer.start()
+            button.setEnabled(False)
+            return
+
+        self._hysteresis_spinner_timer.stop()
+        button.setText(self._hysteresis_button_default_text)
+        button.setIcon(QIcon())
+        button.setEnabled(True)
+
+
+    async def start_hysteresis_identification(self):
+        self.set_hysteresis_identification_busy(True)
+
+        try:
+            await self.device.start_hysteresis_identification()
+            await self.device.await_hysteresis_identification_completion()
+
+            self._identification_ran = True
+        finally:
+            self.set_hysteresis_identification_busy(False)
+
 
     def start_move(self):
         """

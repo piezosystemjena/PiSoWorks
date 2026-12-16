@@ -2231,6 +2231,11 @@ QLabel
     color: {{textColor}};
 }
 
+QLabel#controllerVersionLabel
+{
+    color: {{textColor|opacity(0.85)}};
+}
+
 QLabel[header="true"]:!disabled
 {
     color: {{accentColor}};
@@ -3004,17 +3009,6 @@ QComboBox[dirty="true"][showdirty="true"]:focus
 }
 
 
-SvgCycleWidget
-{
-    qproperty-color: {{accentColor}};
-}
-
-SvgCycleWidget[dirty="true"][showdirty="true"]
-{
-    qproperty-color: #ff9300;
-}
-
-
 QPushButton[text-align="left"]
 {
     text-align: left;
@@ -3050,4 +3044,19 @@ AboutDialog QLabel#organizationLogoLabel
 AboutDialog QLabel#applicationLogoLabel
 {
     padding-right: 40px;
+}
+
+
+#tipWidget
+{
+    background: {{backgroundColor}};
+    border: 1px solid {{accentColor}};
+}
+
+
+#tipWidget QPushButton
+{
+    background: transparent;
+    border: none;
+    outline: none;
 }

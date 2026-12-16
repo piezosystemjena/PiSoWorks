@@ -1,6 +1,6 @@
 from typing import List, Optional, Sequence
 from pathlib import Path
-from PySide6.QtWidgets import QWidget, QFrame
+from PySide6.QtWidgets import QApplication, QWidget, QFrame
 from PySide6.QtCore import Signal, Qt, QRectF, QSize, QEvent, Property
 from PySide6.QtGui import QPainter, QMouseEvent, QColor, QPalette
 from pisoworks.themed_svg_renderer import ThemedSvgRenderer
@@ -20,6 +20,7 @@ class SvgCycleWidget(QFrame):
     """Signal emitted when the current SVG index changes."""
     clicked = Signal(int)
     """Signal emitted when the widget is clicked, passing the current index."""
+    DIRTY_COLOR = QColor("#ff9300")
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         """
@@ -32,7 +33,20 @@ class SvgCycleWidget(QFrame):
         super().__init__(parent)
         self.renderers: List[ThemedSvgRenderer] = []
         self.current_index: int = 0
-        self._color: QColor = self.palette().color(QPalette.ColorRole.Highlight)
+        self._color: QColor = self._display_color()
+
+
+    def _display_color(self) -> QColor:
+        """
+        Return the display color for the widget's current enabled state.
+        """
+        if self.property("dirty") is True and self.property("showdirty") is True:
+            return self.DIRTY_COLOR
+
+        palette = QApplication.palette()
+        if self.isEnabled():
+            return palette.color(QPalette.ColorGroup.Active, QPalette.ColorRole.Highlight)
+        return palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText)
 
 
     def set_svg_paths(self, paths: Sequence[Path]) -> None:
@@ -157,6 +171,24 @@ class SvgCycleWidget(QFrame):
         target_rect = QRectF(x, y, target_width, target_height)
 
         renderer.render(painter, target_rect)
+
+
+    def changeEvent(self, event: QEvent) -> None:
+        """
+        React to QWidget state changes.
+
+        Args:
+            event: The change event.
+        """
+        super().changeEvent(event)
+
+        if event.type() in {
+            QEvent.Type.EnabledChange,
+            QEvent.Type.PaletteChange,
+            QEvent.Type.StyleChange,
+        }:
+            self._color = self._display_color()
+            self.update_svg_colors()
 
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
